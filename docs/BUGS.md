@@ -5,6 +5,21 @@ Agregar nuevos arriba, con el número siguiente. No borrar entradas viejas.
 
 ---
 
+### BUG-011 — Commit de cierre de sesión quedó en HEAD detached, sin llegar a `main` (2026-12-19)
+- **Síntoma:** al abrir esta sesión, `git status` mostraba `HEAD detached from refs/heads/main`
+  con un commit encima (`67306d1`, el changelog del sync del 2026-12-17) que `main` y
+  `origin/main` no tenían. Ese commit nunca se pusheó.
+- **Causa:** la sesión del 2026-12-17 hizo `git commit` estando en un HEAD detached (el checkout
+  inicial del contenedor no deja parado en `main`) y nunca movió la rama ni hizo push, así que el
+  commit quedó colgando — se habría perdido en el próximo cleanup del contenedor.
+- **Arreglo:** se confirmó con `git merge-base --is-ancestor main HEAD` que era un fast-forward
+  limpio (sin divergencia) y se corrió `git checkout -B main HEAD` para mover `main` a ese commit
+  antes de agregar el commit de esta sesión y pushear ambos.
+- **No reintroducir:** al empezar cualquier sesión, revisar `git status`/`git branch` antes de
+  commitear; si `HEAD` está detached, no commitear ahí — hacer `git checkout -B main` (verificando
+  antes que sea fast-forward, sin perder commits de `main`) o `git switch main` si no hay commits
+  nuevos encima, y recién después commitear y pushear a `main`.
+
 ### BUG-010 — Transcripción manual de CSV en base64 mete errores de un carácter (2026-11-03)
 - **Síntoma:** al sincronizar el catálogo, 3 links de afiliado y 1 nombre de producto salieron
   "distintos" entre la hoja y `data/productos.json` (ej. `1cjZa1X` vs `1ciZa1X`, `1ZwJN8X` vs
