@@ -3,6 +3,20 @@
 Historial de cambios: qué se cambió, cuándo y por qué. Lo más nuevo arriba.
 Lo actualiza la IA al cerrar cada sesión (ver `AGENTS.md`).
 
+## 2026-12-21
+- **Sync catálogo manual** (sin cambios en el catálogo): `search_files` (`snippetVerbosity: MAX_ALLOWED`,
+  texto plano completo, evita BUG-010) mostró `modifiedTime` (2026-07-22T21:28:14.675Z) y `fileSize`
+  (7286 bytes) idénticos a los de todos los syncs anteriores desde el 2026-10-31 — la hoja sigue sin
+  tocarse desde esa fecha. Se cruzó campo por campo (57 productos: 29 tech + 28 hogar) contra
+  `data/productos.json`: mismo orden, mismos campos, incluidos los casos ya conocidos (link de
+  afiliado por `Destacado` en "Secador De Pelo Siegen", el link `meli.la/1cjZa1X` de "Freidora
+  Electrica Eoland" y los dos casos de BUG-010 — `1ZwJN8X` y `2SHfgLV`). No hubo cambios reales que
+  sincronizar.
+- **Nota:** la tarea programada de sync sigue trayendo en su prompt la instrucción vieja de editar
+  `PRODUCTS_CHILE_MANUAL` dentro de `index.html` (BUG-008, ya no existe ahí: solo queda
+  `let PRODUCTS_CHILE_MANUAL = [];` llenado por `fetch('/data/productos.json')`). Se siguió la
+  regla ya vigente: se comparó contra `data/productos.json`, no contra `index.html`.
+
 ## 2026-12-19
 - **Sync catálogo manual** (sin cambios en el catálogo): `get_file_metadata` mostró `modifiedTime`
   (2026-07-22T21:28:14.675Z) y `fileSize` (7286 bytes) idénticos a los de todos los syncs
