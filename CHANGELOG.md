@@ -3,6 +3,26 @@
 Historial de cambios: qué se cambió, cuándo y por qué. Lo más nuevo arriba.
 Lo actualiza la IA al cerrar cada sesión (ver `AGENTS.md`).
 
+## 2026-12-23
+- **Sync catálogo manual** (sin cambios en el catálogo): `get_file_metadata` mostró `modifiedTime`
+  (2026-07-22T21:28:14.675Z) y `fileSize` (7286 bytes) idénticos a los de todos los syncs
+  anteriores desde el 2026-10-31 — la hoja sigue sin tocarse desde esa fecha. Esta vez se cruzó
+  con detalle extra porque el primer `read_file_content` trajo una vista truncada (solo 36 de las
+  58 filas, dando la falsa impresión de que faltaban ~22 productos de hogar): se repitió la lectura
+  con `search_files` (`snippetVerbosity: MAX_ALLOWED`, texto plano completo) y se armó un diff en
+  Python comparando `link`, `img` y `name` de las 57 filas reales contra `data/productos.json` —
+  57 links `meli.la` idénticos, 57 imágenes idénticas, 57 nombres idénticos, incluidos los casos ya
+  conocidos (link de afiliado por `Destacado` en "Secador De Pelo Siegen" y el link
+  `meli.la/1cjZa1X` de "Freidora Electrica Eoland"). No hubo cambios reales que sincronizar.
+- **Nota:** la tarea programada de sync sigue trayendo en su prompt la instrucción vieja de editar
+  `PRODUCTS_CHILE_MANUAL` dentro de `index.html` (BUG-008, ya no existe ahí: solo queda
+  `let PRODUCTS_CHILE_MANUAL = [];` llenado por `fetch('/data/productos.json')`). Se siguió la
+  regla ya vigente: se comparó contra `data/productos.json`, no contra `index.html`.
+- **Lección aparte (no es necesario un BUG-0xx nuevo, ya cubierto por BUG-010):** si una
+  llamada de lectura de la hoja (`read_file_content` u otra) trae menos filas de las esperadas
+  frente al conteo de syncs anteriores, tratarlo como lectura incompleta, no como productos
+  borrados de la hoja — repetir con `search_files`/`get_file_metadata` antes de concluir nada.
+
 ## 2026-12-21
 - **Sync catálogo manual** (sin cambios en el catálogo): `search_files` (`snippetVerbosity: MAX_ALLOWED`,
   texto plano completo, evita BUG-010) mostró `modifiedTime` (2026-07-22T21:28:14.675Z) y `fileSize`
